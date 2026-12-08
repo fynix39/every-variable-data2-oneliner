@@ -26,6 +26,13 @@ if (LINE.includes("\n") || LINE.includes("\r")) {
   throw new Error("line must be a single line");
 }
 
+// The entry is designed as pure ASCII so the char count equals the byte
+// count; a stray non-ASCII character would silently break the byte budget
+// (and the tie-break favours shorter byte counts), so reject it loudly.
+if (/[^\x00-\x7F]/.test(LINE)) {
+  throw new Error("line must be pure ASCII");
+}
+
 mkdirSync("/output", { recursive: true });
 writeFileSync("/output/entry.txt", LINE, "utf8");
 
